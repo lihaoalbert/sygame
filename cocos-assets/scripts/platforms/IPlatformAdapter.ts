@@ -1,4 +1,5 @@
-import { AdResult } from '../core/types';
+import type { AdResult } from '../core/types';
+export type { AdResult };
 
 /**
  * 平台存储接口。

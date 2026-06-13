@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sygame.example.com/schemas/config.schema.json",
+  "title": "SyGame Config",
+  "description": "AI 互动影游《SyGame》配置文件 schema。对齐 PRD v2.1 §十二 JSON 配置结构定义。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "version",
+    "signature",
+    "min_app_version",
+    "videos",
+    "branches",
+    "endings",
+    "ad_config",
+    "platform_overrides"
+  ],
+  "properties": {
+    "version": {
+      "description": "本配置文件版本号（semver）。客户端启动时与本地缓存的 version 对比，决定是否更新。",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$",
+      "examples": ["1.0.0", "1.2.3"]
+    },
+    "signature": {
+      "description": "HMAC-SHA256 签名，签名的 payload 为除 signature 字段外的整份 JSON。",
+      "type": "string",
+      "pattern": "^hmac-sha256:[a-f0-9]{64}$"
+    },
+    "update_url": {
+      "description": "热更新配置文件的 URL。空字符串表示不自动更新。",
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://.*"
+    },
+    "rollback_version": {
+      "description": "紧急回滚目标版本号。",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "min_app_version": {
+      "description": "本配置要求的最低 App 版本。低于此版本的客户端应引导用户升级。",
+      "type": "string",
+      "pattern": "^(0|[1-9]\\d*)\\.(0|[1-9]\\d*)\\.(0|[1-9]\\d*)$"
+    },
+    "videos": {
+      "description": "所有剧情视频（含主线、结局、过渡）。",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/video" }
+    },
+    "branches": {
+      "description": "分支选择节点。",
+      "type": "array",
+      "minItems": 0,
+      "items": { "$ref": "#/$defs/branch" }
+    },
+    "endings": {
+      "description": "结局视频清单。",
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/ending" }
+    },
+    "ad_config": { "$ref": "#/$defs/adConfig" },
+    "platform_overrides": { "$ref": "#/$defs/platformOverrides" }
+  },
+  "$defs": {
+    "video": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "title",
+        "url",
+        "version",
+        "duration",
+        "size_bytes",
+        "hash_sha256",
+        "resolution",
+        "bitrate_kbps",
+        "keyframe_interval_seconds",
+        "frame_rate",
+        "ai_generated"
+      ],
+      "properties": {
+        "id": {
+          "description": "视频 ID，全局唯一。命名规范见 PRD §13.2。",
+          "type": "string",
+          "pattern": "^ep\\d{2}_[a-z][a-z0-9_]*$",
+          "examples": ["ep01_intro", "ep02_path_a", "ep99_ending_good"]
+        },
+        "title": {
+          "description": "视频标题（中文展示用）。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "url": {
+          "description": "视频在 CDN 上的完整 URL，必须 HTTPS。",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://cdn\\..*\\.mp4$"
+        },
+        "version": {
+          "description": "视频文件版本号。命名规范 v001 = v1.0.0，每次更新 +1。",
+          "type": "string",
+          "pattern": "^v\\d{3}$",
+          "examples": ["v001", "v012"]
+        },
+        "duration": {
+          "description": "视频时长（秒）。",
+          "type": "number",
+          "minimum": 5,
+          "maximum": 60
+        },
+        "size_bytes": {
+          "description": "视频文件字节数。",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 209715200
+        },
+        "hash_sha256": {
+          "description": "视频文件 SHA-256 哈希（十六进制小写）。",
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "resolution": {
+          "description": "视频分辨率档位。",
+          "type": "string",
+          "enum": ["720p", "1080p"]
+        },
+        "bitrate_kbps": {
+          "description": "视频码率（kbps）。",
+          "type": "integer",
+          "enum": [2000, 4000]
+        },
+        "keyframe_interval_seconds": {
+          "description": "关键帧间隔（秒），CDN 边下边播必需。",
+          "type": "integer",
+          "enum": [1, 2]
+        },
+        "frame_rate": {
+          "description": "视频帧率。",
+          "type": "integer",
+          "enum": [24, 25, 30]
+        },
+        "ai_generated": {
+          "description": "是否 AI 生成的标识。必须为 true。",
+          "type": "boolean",
+          "const": true
+        },
+        "subtitles_url": {
+          "description": "SRT 字幕文件 URL（可选）。",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://.*\\.srt$"
+        },
+        "thumbnail_url": {
+          "description": "缩略图 URL，用于结局页。",
+          "type": "string",
+          "format": "uri",
+          "pattern": "^https://.*\\.(jpg|jpeg|png|webp)$"
+        },
+        "ad_trigger_points": {
+          "description": "广告触发时间点（秒，相对视频起点）。",
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 60
+          },
+          "uniqueItems": true,
+          "maxItems": 5
+        }
+      }
+    },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "from_video",
+        "trigger_time",
+        "auto_select_default_index",
+        "options"
+      ],
+      "properties": {
+        "id": {
+          "description": "分支节点 ID，全局唯一。",
+          "type": "string",
+          "pattern": "^branch_[a-z0-9_]+$"
+        },
+        "from_video": {
+          "description": "触发该分支的视频 ID。",
+          "type": "string",
+          "pattern": "^ep\\d{2}_[a-z][a-z0-9_]*$"
+        },
+        "trigger_time": {
+          "description": "在该视频的哪个时间点（秒）触发分支。",
+          "type": "number",
+          "minimum": 0,
+          "maximum": 60
+        },
+        "auto_select_default_index": {
+          "description": "网络异常/无法点击时自动选择的 options 索引。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "options": {
+          "description": "分支选项（恰好 2 个）。",
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/branchOption" }
+        }
+      }
+    },
+    "branchOption": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["label", "to_video"],
+      "properties": {
+        "label": {
+          "description": "选项按钮文字。",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 16
+        },
+        "to_video": {
+          "description": "选项对应的下一个视频 ID。",
+          "type": "string",
+          "pattern": "^ep\\d{2}_[a-z][a-z0-9_]*$"
+        }
+      }
+    },
+    "ending": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "is_hidden"],
+      "properties": {
+        "id": {
+          "description": "结局视频 ID。",
+          "type": "string",
+          "pattern": "^ep99_ending_[a-z][a-z0-9_]*$"
+        },
+        "is_hidden": {
+          "description": "是否为隐藏结局。",
+          "type": "boolean"
+        },
+        "ad_slot": {
+          "description": "解锁该结局绑定的广告位 ID（与 ad_config.ad_unit_id_* 对应）。普通结局为 null。",
+          "type": ["string", "null"]
+        }
+      }
+    },
+    "adConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["frequency_cap"],
+      "properties": {
+        "frequency_cap": { "$ref": "#/$defs/adFrequencyCap" },
+        "ab_test": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["enabled", "variant"],
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "variant": {
+              "type": "string",
+              "enum": ["default", "variant_a", "variant_b"]
+            }
+          }
+        }
+      }
+    },
+    "adFrequencyCap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_slot_interval_seconds",
+        "per_game_max",
+        "per_day_max"
+      ],
+      "properties": {
+        "per_slot_interval_seconds": {
+          "description": "同一广告位两次展示最小间隔（秒）。",
+          "type": "integer",
+          "minimum": 60,
+          "maximum": 3600,
+          "default": 60
+        },
+        "per_game_max": {
+          "description": "单局游戏广告展示上限。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20,
+          "default": 5
+        },
+        "per_day_max": {
+          "description": "每日广告展示上限（本地统计）。",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100,
+          "default": 20
+        }
+      }
+    },
+    "platformOverrides": {
+      "description": "各平台差异化配置（广告位 ID、分享文案等）。",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["wechat"],
+      "properties": {
+        "wechat": { "$ref": "#/$defs/platformOverride" },
+        "douyin": { "$ref": "#/$defs/platformOverride" },
+        "kuaishou": { "$ref": "#/$defs/platformOverride" }
+      }
+    },
+    "platformOverride": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "ad_unit_id_rewind": {
+          "type": "string",
+          "minLength": 1
+        },
+        "ad_unit_id_unlock": {
+          "type": "string",
+          "minLength": 1
+        },
+        "share_text": {
+          "type": "string",
+          "maxLength": 140
+        }
+      }
+    }
+  }
+}

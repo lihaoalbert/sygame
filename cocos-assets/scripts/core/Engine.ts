@@ -99,11 +99,6 @@ export class Engine {
       this.callbacks.onShowEnding?.(video);
       return;
     }
-    if (video.next_video) {
-      this.state.setCurrentVideo(video.next_video);
-      this.playCurrent();
-      return;
-    }
     const branch = this.configIndex.getBranch(id);
     if (branch) {
       this.callbacks.onShowBranch?.(branch);

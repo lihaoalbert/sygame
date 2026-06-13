@@ -25,7 +25,7 @@ export class ConfigLoader {
 
   static validate(raw: GameConfig): void {
     if (!raw || typeof raw !== 'object') throw new Error('Invalid config: not an object');
-    const required: (keyof GameConfig)[] = ['version', 'start_video', 'videos', 'branches', 'endings'];
+    const required: (keyof GameConfig)[] = ['version', 'signature', 'min_app_version', 'videos', 'branches', 'endings', 'ad_config', 'platform_overrides'];
     for (const k of required) {
       if (!(k in raw)) throw new Error(`Missing required field: ${k}`);
     }
@@ -48,17 +48,14 @@ export class ConfigLoader {
   }
 
   /**
-   * 检测从 start_video 出发的有向图是否有环。
+   * 检测从任一视频节点出发的有向图是否有环。
+   * PRD v2.1 不再要求 start_video 字段，所有视频节点都作为潜在入口。
    */
   static detectCycles(config: GameConfig): void {
     const adj = new Map<string, string[]>();
     for (const v of config.videos) adj.set(v.id, []);
     for (const b of config.branches) {
       for (const opt of b.options) adj.get(b.from_video)!.push(opt.to_video);
-    }
-    // next_video 算边
-    for (const v of config.videos) {
-      if (v.next_video) adj.get(v.id)!.push(v.next_video);
     }
 
     const WHITE = 0, GRAY = 1, BLACK = 2;
@@ -76,7 +73,9 @@ export class ConfigLoader {
       color.set(u, BLACK);
     };
 
-    dfs(config.start_video, []);
+    for (const v of config.videos) {
+      if (color.get(v.id) === WHITE) dfs(v.id, []);
+    }
   }
 }
 
