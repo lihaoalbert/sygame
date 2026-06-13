@@ -1,0 +1,87 @@
+{
+  "version": "1.0.0",
+  "checksum": "demo-sha256",
+  "signature": "demo-signature",
+  "min_app_version": "1.0.0",
+  "start_video": "ep01_intro",
+  "videos": [
+    {
+      "id": "ep01_intro",
+      "title": "神秘来电",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/BigBuckBunny.mp4",
+      "duration": 30,
+      "ai_generated": true,
+      "next_video": null
+    },
+    {
+      "id": "ep02a_truth",
+      "title": "真相之路",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4",
+      "duration": 15,
+      "ai_generated": true,
+      "next_video": "ep99_ending_good"
+    },
+    {
+      "id": "ep02b_escape",
+      "title": "逃跑之路",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4",
+      "duration": 15,
+      "ai_generated": true,
+      "next_video": "ep99_ending_bad"
+    },
+    {
+      "id": "ep99_ending_good",
+      "title": "好结局",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4",
+      "duration": 10,
+      "ai_generated": true,
+      "next_video": null
+    },
+    {
+      "id": "ep99_ending_bad",
+      "title": "坏结局",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerJoyrides.mp4",
+      "duration": 10,
+      "ai_generated": true,
+      "next_video": null
+    },
+    {
+      "id": "ep99_ending_hidden",
+      "title": "隐藏结局",
+      "url": "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerMeltdowns.mp4",
+      "duration": 10,
+      "ai_generated": true,
+      "is_hidden": true,
+      "unlock_ad": true,
+      "next_video": null
+    }
+  ],
+  "branches": [
+    {
+      "id": "branch_01",
+      "from_video": "ep01_intro",
+      "trigger_time": 10,
+      "options": [
+        { "label": "接听电话", "to_video": "ep02a_truth" },
+        { "label": "挂断电话", "to_video": "ep02b_escape" }
+      ]
+    }
+  ],
+  "endings": [
+    { "id": "ep99_ending_good", "is_hidden": false },
+    { "id": "ep99_ending_bad", "is_hidden": false },
+    { "id": "ep99_ending_hidden", "is_hidden": true, "unlock_ad": true }
+  ],
+  "ad_config": {
+    "frequency_cap": {
+      "per_slot_interval_seconds": 60,
+      "per_game_max": 5,
+      "per_day_max": 20
+    },
+    "slots": {
+      "rewind": { "type": "rewarded_video" },
+      "unlock_hidden": { "type": "rewarded_video" },
+      "post_game_reward": { "type": "rewarded_video" }
+    }
+  }
+}

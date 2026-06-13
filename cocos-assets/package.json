@@ -1,0 +1,17 @@
+{
+  "name": "sygame",
+  "version": "1.0.0",
+  "description": "SyGame - 跨平台互动影游框架（Cocos Creator 3.8）",
+  "creator": {
+    "version": "3.8.x"
+  },
+  "type": "2d",
+  "main": "",
+  "scripts": {
+    "build": "echo 'Use Cocos Creator editor to build' && exit 0",
+    "lint": "echo 'No lint configured' && exit 0"
+  },
+  "dependencies": {},
+  "author": "",
+  "license": "MIT"
+}
